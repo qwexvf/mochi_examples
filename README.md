@@ -18,6 +18,9 @@ Each step is a self-contained file you can run independently.
 | 8 | `step8_relay.gleam` | Relay cursor pagination with `mochi_relay` |
 | 9 | `step9_apq.gleam` | Automatic Persisted Queries with `mochi_apq` |
 | 10 | `step10_upload.gleam` | File uploads with `mochi_upload` |
+| 11 | `step11_projection.gleam` | Selection projection — fetch only the selected columns |
+| 12 | `step12_projection_unions.gleam` | Per-type projection across a union, skipping untouched tables |
+| 13 | `step13_codec.gleam` | One declaration per field: GraphQL type, decoder, encoder and columns derived (recipe, see `codec.gleam`) |
 
 ## Running
 
