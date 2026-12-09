@@ -58,11 +58,13 @@ fn build_schema() {
 
   let users_query =
     query.query(
-      "users",
-      schema.list_type(schema.named_type("User")),
-      fn(_ctx) { Ok([User("1", "Alice"), User("2", "Bob"), User("3", "Carol")]) },
-      fn(us) { types.to_dynamic(list.map(us, encode_user)) },
+      name: "users",
+      returns: schema.list_type(schema.named_type("User")),
+      resolve: fn(_ctx) {
+        Ok([User("1", "Alice"), User("2", "Bob"), User("3", "Carol")])
+      },
     )
+    |> query.with_encoder(fn(us) { types.to_dynamic(list.map(us, encode_user)) })
 
   query.new()
   |> query.add_query(users_query)

@@ -136,18 +136,16 @@ fn build_schema() {
 
   let pets_query =
     query.query(
-      "pets",
-      schema.list_type(schema.named_type("Pet")),
-      fn(_ctx) { Ok(all_pets()) },
-      fn(ps) { types.to_dynamic(ps) },
+      name: "pets",
+      returns: schema.list_type(schema.named_type("Pet")),
+      resolve: fn(_ctx) { Ok(all_pets()) },
     )
 
   let animals_query =
     query.query(
-      "animals",
-      schema.list_type(schema.named_type("Animal")),
-      fn(_ctx) { Ok(all_pets()) },
-      fn(ps) { types.to_dynamic(ps) },
+      name: "animals",
+      returns: schema.list_type(schema.named_type("Animal")),
+      resolve: fn(_ctx) { Ok(all_pets()) },
     )
 
   query.new()

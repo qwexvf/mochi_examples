@@ -5,7 +5,6 @@
 // Run with: gleam run -m step3_auth
 
 import gleam/dict
-import gleam/dynamic
 import gleam/dynamic/decode
 import gleam/io
 import gleam/list
@@ -49,35 +48,22 @@ fn posts() {
 // Guards are fn(ExecutionContext) -> Result(Nil, String).
 // Ok(Nil) → resolver runs. Error(msg) → resolver is skipped, error returned.
 
+fn user_fields(ctx: schema.ExecutionContext) -> Result(dict.Dict(String, String), String) {
+  schema.read_user_context(
+    ctx.user_context,
+    decode.dict(decode.string, decode.string),
+  )
+}
+
 fn require_auth(ctx: schema.ExecutionContext) -> Result(Nil, String) {
-  case dynamic.classify(ctx.user_context) {
-    "Dict" ->
-      case
-        decode.run(ctx.user_context, decode.dict(decode.string, decode.dynamic))
-        |> result.try(fn(d) {
-          dict.get(d, "user_id")
-          |> result.map_error(fn(_) { [] })
-        })
-      {
-        Ok(_) -> Ok(Nil)
-        Error(_) -> Error("Authentication required")
-      }
-    _ -> Error("Authentication required")
+  case user_fields(ctx) |> result.try(fn(d) { dict.get(d, "user_id") |> result.replace_error("") }) {
+    Ok(_) -> Ok(Nil)
+    Error(_) -> Error("Authentication required")
   }
 }
 
 fn require_admin(ctx: schema.ExecutionContext) -> Result(Nil, String) {
-  case
-    decode.run(ctx.user_context, decode.dict(decode.string, decode.dynamic))
-    |> result.try(fn(d) {
-      dict.get(d, "role")
-      |> result.map_error(fn(_) { [] })
-    })
-    |> result.try(fn(role) {
-      decode.run(role, decode.string)
-      |> result.map_error(fn(_) { [] })
-    })
-  {
+  case user_fields(ctx) |> result.try(fn(d) { dict.get(d, "role") |> result.replace_error("") }) {
     Ok("admin") -> Ok(Nil)
     _ -> Error("Admin access required")
   }

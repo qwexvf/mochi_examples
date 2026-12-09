@@ -8,4 +8,5 @@ mochi_transport = { git = "https://github.com/qwexvf/mochi_transport", ref = "ma
 mochi_relay = { git = "https://github.com/qwexvf/mochi_relay", ref = "main" }
 mochi_apq = { git = "https://github.com/qwexvf/mochi_apq", ref = "main" }
 mochi_upload = { git = "https://github.com/qwexvf/mochi_upload", ref = "main" }
+mochi_codegen = { git = "https://github.com/qwexvf/mochi_codegen", ref = "main" }
 simplifile = ">= 2.0.0 and < 3.0.0"

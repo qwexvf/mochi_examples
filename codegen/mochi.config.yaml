@@ -16,7 +16,9 @@ output:
 
   # Gleam domain types — trailing "/" = one file per schema file
   # Overwritten only when content changes (safe to regen repeatedly)
-  gleam_types: "src/generated/"
+  # A single file here: User and Post refer to each other, and per-file
+  # modules would import each other, which Gleam rejects.
+  gleam_types: "src/generated/models.gleam"
 
   # Gleam resolver stubs — new functions are appended, existing ones preserved
   resolvers: "src/generated/"
@@ -30,10 +32,10 @@ output:
 
 gleam:
   # Module path prefix used in import statements for generated type files
-  types_module_prefix: "mochi_codegen_example/generated"
+  types_module_prefix: "generated"
 
   # Module path prefix used in import statements for generated resolver files
-  resolvers_module_prefix: "mochi_codegen_example/generated"
+  resolvers_module_prefix: "generated"
 
   # Filename suffix for type files (e.g. "user" + "_types" → "user_types.gleam")
   type_suffix: "_types"

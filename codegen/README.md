@@ -15,7 +15,7 @@ gleam deps download
 gleam run -m mochi_codegen/cli -- generate
 ```
 
-Output lands in `src/generated/`. The files there are pre-committed so you can
+Output lands in `src/generated/` and builds as is; resolver stubs `todo` until you fill them in. The files there are pre-committed so you can
 see what the generator produces before running it yourself.
 
 ## What's generated
@@ -23,7 +23,7 @@ see what the generator produces before running it yourself.
 | File | Source | Write policy |
 |------|--------|-------------|
 | `src/generated/types.ts` | all schema files | always overwrite |
-| `src/generated/*_types.gleam` | per schema file | overwrite if changed |
+| `src/generated/models.gleam` | all schema files | overwrite if changed |
 | `src/generated/*_resolvers.gleam` | per schema file | append new stubs only |
 | `src/generated/get_user_resolvers.gleam` | `src/graphql/get_user.gql` | append new stubs only |
 | `src/generated/post_mutations_resolvers.gleam` | `src/graphql/post_mutations.gql` | append new stubs only |
@@ -41,14 +41,14 @@ operations_input: "src/graphql/**/*.gql"
 
 output:
   typescript: "src/generated/types.ts"   # always overwritten
-  gleam_types: "src/generated/"          # trailing "/" = one file per schema
+  gleam_types: "src/generated/models.gleam"  # one file: User and Post refer to each other
   resolvers: "src/generated/"            # new functions appended, existing preserved
   operations: "src/generated/"           # from .gql files, same append policy
   sdl: "src/generated/schema.graphql"   # normalised SDL
 
 gleam:
-  types_module_prefix: "myapp/generated"
-  resolvers_module_prefix: "myapp/generated"
+  types_module_prefix: "generated"       # module path of src/generated/
+  resolvers_module_prefix: "generated"
   type_suffix: "_types"
   resolver_suffix: "_resolvers"
   resolver_imports:

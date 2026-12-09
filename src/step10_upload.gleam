@@ -20,6 +20,7 @@ import gleam/io
 import gleam/list
 import gleam/result
 import gleam/string
+import mochi/args as mochi_args
 import mochi/error
 import mochi/executor
 import mochi/query
@@ -79,7 +80,7 @@ fn build_schema() {
       returns: schema.non_null(schema.named_type("FileInfo")),
       resolve: fn(args, _ctx) {
         use file_dyn <- result.try(
-          dict.get(args, "file")
+          dict.get(mochi_args.to_dict(args), "file")
           |> result.map_error(fn(_) { error.new("Missing required argument: file") }),
         )
         use file <- result.try(

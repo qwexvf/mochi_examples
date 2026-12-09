@@ -10,6 +10,8 @@ import gleam/io
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/result
+import mochi/args as mochi_args
+import mochi/error
 import mochi/executor
 import mochi/query
 import mochi/response
@@ -98,17 +100,19 @@ fn build_schema() {
         query.arg("after", schema.string_type()),
       ],
       returns: schema.named_type("UserConnection"),
-      decode: fn(args) {
-        let first = query.get_optional_int(args, "first")
-        let after = query.get_optional_string(args, "after")
-        Ok(#(first, after))
+      resolve: fn(args, _ctx) {
+        let conn_args = connections.parse_connection_args(mochi_args.to_dict(args))
+        // get_limit caps `first` at the max (100) and rejects negative values
+        use limit <- result.try(
+          connections.get_limit(conn_args, 3, 100)
+          |> result.map_error(error.new),
+        )
+        Ok(paginate(all_users(), limit, conn_args.after))
       },
-      resolve: fn(input, _ctx) {
-        let #(first, after) = input
-        Ok(paginate(all_users(), option.unwrap(first, 3), after))
-      },
-      encode: fn(conn) { connections.connection_to_dynamic(conn, encode_user) },
     )
+    |> query.with_encoder(fn(conn) {
+      connections.connection_to_dynamic(conn, encode_user)
+    })
 
   query.new()
   |> query.add_query(users_query)

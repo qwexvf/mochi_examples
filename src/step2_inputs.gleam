@@ -9,6 +9,7 @@ import gleam/list
 import gleam/option.{None, Some}
 import gleam/result
 import gleam/dynamic/decode
+import mochi/args as mochi_args
 import mochi/error
 import mochi/executor
 import mochi/query
@@ -105,7 +106,7 @@ fn create_user_mutation(encode_user) {
     returns: schema.non_null(schema.named_type("User")),
     resolve: fn(args, _ctx) {
       use input_dyn <- result.try(
-        dict.get(args, "input")
+        dict.get(mochi_args.to_dict(args), "input")
         |> result.map_error(fn(_) { error.new("Missing required argument: input") }),
       )
       use #(name, role, age) <- result.try(

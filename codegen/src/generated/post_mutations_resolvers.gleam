@@ -17,21 +17,18 @@ fn create_post_mutation(_db: a) {
     name: "createPost",
     args: [query.arg("input", schema.NonNull(schema.Named("CreatePostInput")))],
     returns: schema.NonNull(schema.Named("Post")),
-    resolve: fn(args: dict.Dict(String, Dynamic), _ctx) {
-      use input_dyn <- result.try(
-        dict.get(args, "input")
-        |> result.map_error(fn(_) { error.new("Missing input argument") }),
-      )
-      use input <- result.try(
-        decode.run(input_dyn, {
-          use title <- decode.field("title", decode.string)
-          use body <- decode.field("body", decode.string)
-          use author_id <- decode.field("authorId", decode.string)
-          decode.success(#(title, body, author_id))
-        })
+    resolve: fn(args, _ctx) {
+      use input_dyn <- result.try(query.get_dynamic(args, "input"))
+      let decoder = {
+        use title <- decode.field("title", decode.string)
+        use body <- decode.field("body", decode.string)
+        use author_id <- decode.field("authorId", decode.string)
+        decode.success(#(title, body, author_id))
+      }
+      use #(_title, _body, _author_id) <- result.try(
+        decode.run(input_dyn, decoder)
         |> result.map_error(fn(_) { error.new("Invalid CreatePostInput") }),
       )
-      let #(_title, _body, _author_id) = input
       // TODO: implement createPost resolver
       Error(error.new("Not implemented: createPost"))
     },
@@ -45,7 +42,7 @@ fn publish_post_mutation(_db: a) {
     args: [query.arg("id", schema.NonNull(schema.Named("ID")))],
     returns: schema.NonNull(schema.Named("Post")),
     resolve: fn(args, _ctx) {
-      use _id <- result.try(query.get_id(args, "id"))
+      use id <- result.try(query.get_id(args, "id"))
       // TODO: implement publishPost resolver
       Error(error.new("Not implemented: publishPost"))
     },

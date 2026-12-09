@@ -16,6 +16,7 @@
 
 import gleam/dict
 import gleam/dynamic/decode
+import gleam/int
 import gleam/io
 import gleam/list
 import gleam/option.{None, Some}
@@ -62,23 +63,22 @@ fn build_schema() {
 
   let posts_query =
     query.query(
-      "posts",
-      schema.list_type(schema.named_type("Post")),
-      fn(_ctx) {
+      name: "posts",
+      returns: schema.list_type(schema.named_type("Post")),
+      resolve: fn(_ctx) {
         Ok([Post("1", "Hello World", "Alice"), Post("2", "Gleam", "Bob")])
       },
-      fn(ps) { types.to_dynamic(list.map(ps, encode_post)) },
     )
+    |> query.with_encoder(fn(ps) { types.to_dynamic(list.map(ps, encode_post)) })
 
-  // query.subscription(name, return_type, topic, encoder)
-  // topic is a fixed string — all subscribers on this topic receive events
+  // topic is a fixed string: all subscribers on this topic receive events
   let post_added_subscription =
     query.subscription(
-      "postAdded",
-      schema.named_type("Post"),
-      "post:added",
-      fn(p: Post) { encode_post(p) },
+      name: "postAdded",
+      returns: schema.named_type("Post"),
+      topic: "post:added",
     )
+    |> query.with_encoder(fn(p: Post) { encode_post(p) })
 
   query.new()
   |> query.add_query(posts_query)
@@ -140,8 +140,10 @@ pub fn main() {
           io.println("[server→] " <> websocket.encode_server_message(r))
           s
         }
-        websocket.HandleClose(reason) -> {
-          io.println("[server→] CLOSE: " <> reason)
+        websocket.HandleClose(code:, reason:) -> {
+          io.println(
+            "[server→] CLOSE " <> int.to_string(code) <> ": " <> reason,
+          )
           state
         }
         websocket.HandleMultiple(state: s, responses: rs) -> {
